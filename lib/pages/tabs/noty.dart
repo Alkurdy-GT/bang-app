@@ -1,7 +1,4 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     as fln;
 import "package:flutter_timezone/flutter_timezone.dart";
@@ -18,42 +15,86 @@ class NotifyService {
 
   bool _initialized = false;
 
+
   Future<void> init() async {
-    if (_initialized) return;
+  if (_initialized) return;
 
-    // timezone init
-    tz.initializeTimeZones();
+  // 1. Initialize Timezones first
+  tz.initializeTimeZones();
+  final tzInfo = await FlutterTimezone.getLocalTimezone();
+  tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
 
-    final tzInfo = await FlutterTimezone.getLocalTimezone(); // TimezoneInfo
-    final String currentTz = tzInfo.identifier;
+  // 2. Setup Android Settings
+  const androidInit = fln.AndroidInitializationSettings('@mipmap/ic_launcher');
+  const initSettings = fln.InitializationSettings(android: androidInit);
 
-    tz.setLocalLocation(tz.getLocation(currentTz));
+  // 3. Await the actual initialization of the plugin
+  await _plugin.initialize(
+    initSettings,
+    onDidReceiveNotificationResponse: (details) {
+      // Handle tap if needed
+    },
+  );
 
+  // 4. Create channels BEFORE requesting permissions
+  await _createAllMoAzinChannels();
 
+  // 5. Request permissions ONLY after initialization is confirmed
+  final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+      fln.AndroidFlutterLocalNotificationsPlugin>();
 
-
-
-
-
-    // plugin init
-    const androidInit =
-        fln.AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    final initSettings = fln.InitializationSettings(android: androidInit);
-
-    await _plugin.initialize(initSettings);
-
-    // android 13+ permission request
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        fln.AndroidFlutterLocalNotificationsPlugin>();
-
-    await androidImpl?.requestNotificationsPermission();
-
-    // create channels
-    await _createAllMoAzinChannels();
-
-    _initialized = true;
+  if (androidImpl != null) {
+    // This is often where the null pointer happens if called too early
+    try {
+      await androidImpl.requestNotificationsPermission();
+      await androidImpl.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint("Permission request failed: $e");
+    }
   }
+
+  _initialized = true;
+}
+
+  // Future<void> init() async {
+  //   if (_initialized) return;
+
+  //   await _plugin.show(
+  //     999,
+  //     'TEXT',
+  //     'If you see this, notifications are working fine. You can safely ignore this message.',
+  //     await _detailsForSelectedMoAzin(),
+  //   );
+
+  //   // timezone init
+  //   tz.initializeTimeZones();
+
+  //   final tzInfo = await FlutterTimezone.getLocalTimezone();
+  //   final String currentTz = tzInfo.identifier;
+
+  //   tz.setLocalLocation(tz.getLocation(currentTz));
+  //   debugPrint('Current timezone: $currentTz');
+
+  //   // plugin init
+  //   const androidInit =
+  //       fln.AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  //   final initSettings = fln.InitializationSettings(android: androidInit);
+
+  //   await _plugin.initialize(initSettings);
+
+  //   // android 13+ permission request
+  //   final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+  //       fln.AndroidFlutterLocalNotificationsPlugin>();
+
+  //   await androidImpl?.requestNotificationsPermission();
+  //   await androidImpl?.requestExactAlarmsPermission();
+
+  //   // create channels
+  //   await _createAllMoAzinChannels();
+
+  //   _initialized = true;
+  // }
 
   Future<void> _createAllMoAzinChannels() async {
     final androidImpl = _plugin.resolvePlatformSpecificImplementation<
@@ -120,10 +161,16 @@ class NotifyService {
 
     final details = await _detailsForSelectedMoAzin();
 
-    final tzTime = tz.TZDateTime.from(when, tz.local);
+    var tzTime = tz.TZDateTime.from(when, tz.local);
 
     // if time already passed today, skip (move to next day)
-    if (tzTime.isBefore(tz.TZDateTime.now(tz.local))) return;
+    if (tzTime.isBefore(tz.TZDateTime.now(tz.local))) {
+      tzTime = tzTime.add(const Duration(days: 1));
+      debugPrint(
+          'Scheduled time for "$title" already passed today, moving to next day.');
+    } else {
+      debugPrint('Scheduled "$title" at $tzTime');
+    }
 
     await _plugin.zonedSchedule(
       id,
@@ -134,7 +181,7 @@ class NotifyService {
       androidScheduleMode: fln.AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           fln.UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: null,
+      matchDateTimeComponents: fln.DateTimeComponents.time, // repeat daily at same time,
     );
   }
 

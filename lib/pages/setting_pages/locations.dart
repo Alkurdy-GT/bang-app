@@ -9,8 +9,8 @@ class CityLocation {
 
 const List<CityLocation> kurdishCities = [
   // Kurdistan Region
-  CityLocation('هولير', 36.1911, 44.0092, isDefault: true),
-  CityLocation('دهوك', 36.8667, 42.9833),
+  CityLocation('هولير', 36.1911, 44.0092),
+  CityLocation('دهوك', 36.8667, 42.9833, isDefault: true),
   CityLocation('السليمانية', 35.5610, 45.4400),
   CityLocation('حلبجة', 35.1770, 45.9860),
   CityLocation('زاخو', 37.1445, 42.6872),

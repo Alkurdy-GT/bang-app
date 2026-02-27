@@ -345,6 +345,30 @@ class SettingsState extends State<Settings> {
                 onTap: () => openStoreAndRateApp(),
                 child: _settingsTile(size, 'إدعمنا'),
               ),
+
+              
+              Divider(color: Colors.white38, thickness: 1),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(right: size.width / 25, top: size.width / 15),
+                    child: Text(
+                      'اشخاص ساهموا في تطوير البرنامج',
+                      style: TextStyle(
+                        fontSize: size.width / 20,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              GestureDetector(
+                onTap: () => contact_helpers(context, size),
+                child: _settingsTile(size, 'محمد سورجي'),
+              ),
             ],
           ),
         ),
@@ -482,6 +506,28 @@ void contact_us(BuildContext context, Size size) async {
       SnackBar(
         content: Text(
           'تعذر فتح تيليغرام',
+          textAlign: TextAlign.end,
+        ),
+      ),
+    );
+  }
+}
+
+void contact_helpers(BuildContext context, Size size) async {
+  final Uri instegramUrl = Uri.parse('https://www.instagram.com/mohammed_surchy2000?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==');
+
+  try {
+    if (!await launchUrl(
+      instegramUrl,
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw 'Could not launch Instagram';
+    }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'تعذر فتح الانستكرام',
           textAlign: TextAlign.end,
         ),
       ),

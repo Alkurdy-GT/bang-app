@@ -11,26 +11,6 @@ class AzkarPage extends StatefulWidget {
 }
 
 class _AzkarPageState extends State<AzkarPage> {
-  //my tabs
-  // List<Widget> myTabs = [
-  //   //azkar sabah tab
-  //   MyTab(
-  //     iconPath: 'assets/morning.png',
-  //     namePath: 'أذكار الصباح',
-  //   ),
-
-  //   //azkar masaa tab
-  //   MyTab(
-  //     iconPath: 'assets/moon.png',
-  //     namePath: 'أذكار المساء',
-  //   ),
-
-  //   //other azkar tab
-  //   MyTab(
-  //     iconPath: 'assets/tasbih.png',
-  //     namePath: 'أذكار',
-  //   ),
-  // ];
   final List<String> items = [
     'أذكار الصباح',
     'أذكار المساء',
@@ -90,54 +70,17 @@ class _AzkarPageState extends State<AzkarPage> {
                                 fontWeight: FontWeight.bold),
                             textDirection: TextDirection.rtl,
                           ),
-                          // IconButton(onPressed: () {
-
-                          // }, 
-                          // icon: Icon(Icons.play_arrow, color: Colors.white,))
                         ],
                       )),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => ReadAzkars(index, items[index]))),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                              ReadAzkars(index, items[index]))),
                 );
               }),
         ),
       ),
     );
-    // first design with tabs>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-    // return DefaultTabController(
-    //   length: myTabs.length,
-    //   child: Scaffold(
-    //     appBar: null,
-    //     body: Container(
-    //       decoration: BoxDecoration(
-    //         image: DecorationImage(
-    //           opacity: .3,
-    //           image: AssetImage('assets/tabBackground.jpg'),
-    //           fit: BoxFit.cover,
-    //         )
-    //       ),
-    //       child: Column(
-    //         crossAxisAlignment: CrossAxisAlignment.stretch,
-    //         children: [
-    //           //tab bar
-    //           TabBar(tabs: myTabs),
-    //           //tab bar view
-    //           Expanded(
-    //             child: TabBarView(
-    //               children: [
-
-    //                 AzkarSabah(),
-
-    //                 AzkarMasaa(),
-
-    //                 OtherAzkar(),
-
-    //               ],
-    //             )
-    //           )
-    //         ],
-    //       ),
-    //     ),
-    //   ),
-    // );
   }
 }

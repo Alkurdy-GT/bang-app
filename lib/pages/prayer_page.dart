@@ -10,7 +10,6 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:intl/intl.dart';
 
-
 class PrayerPage extends StatefulWidget {
   const PrayerPage({super.key});
 
@@ -91,8 +90,8 @@ class _PrayerPageState extends State<PrayerPage> {
       }
     }
 
-    final position =
-        await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
+    final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.low);
 
     _position = position;
     await _saveLocationToPrefs(position);
@@ -137,7 +136,8 @@ class _PrayerPageState extends State<PrayerPage> {
     if (lat == null || lon == null) return null;
 
     setState(() {
-      _selectedCityName = kurdishCities[defaultCityIndex()].name; // default label
+      _selectedCityName =
+          kurdishCities[defaultCityIndex()].name; // default label
     });
 
     return Position(
@@ -158,8 +158,15 @@ class _PrayerPageState extends State<PrayerPage> {
     if (_position == null) return;
 
     final coordinates = Coordinates(_position!.latitude, _position!.longitude);
-    final params = CalculationMethodParameters.muslimWorldLeague();
-    params.madhab = Madhab.hanafi;
+    final params = CalculationMethodParameters.egyptian();
+    params.madhab = Madhab.shafi;
+
+// Use this syntax to avoid the undefined_setter error
+    params.adjustments[Prayer.fajr] = 8;
+    params.adjustments[Prayer.dhuhr] = 7;
+    params.adjustments[Prayer.asr] = 6;
+    params.adjustments[Prayer.maghrib] = 6;
+    params.adjustments[Prayer.isha] = 5;
 
     final now = tz.TZDateTime.from(DateTime.now(), _tzLocation);
 
@@ -174,9 +181,11 @@ class _PrayerPageState extends State<PrayerPage> {
     });
     // after setState, schedule notifications once using today's times
     final fajr = tz.TZDateTime.from(pt.timeForPrayer(Prayer.fajr), _tzLocation);
-    final dhuhr = tz.TZDateTime.from(pt.timeForPrayer(Prayer.dhuhr), _tzLocation);
+    final dhuhr =
+        tz.TZDateTime.from(pt.timeForPrayer(Prayer.dhuhr), _tzLocation);
     final asr = tz.TZDateTime.from(pt.timeForPrayer(Prayer.asr), _tzLocation);
-    final maghrib = tz.TZDateTime.from(pt.timeForPrayer(Prayer.maghrib), _tzLocation);
+    final maghrib =
+        tz.TZDateTime.from(pt.timeForPrayer(Prayer.maghrib), _tzLocation);
     final isha = tz.TZDateTime.from(pt.timeForPrayer(Prayer.isha), _tzLocation);
 
     await NotifyService.instance.reschedulePrayerNotifications(
@@ -219,8 +228,7 @@ class _PrayerPageState extends State<PrayerPage> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    final countdown =
-        "${_timeToNext.inHours.toString().padLeft(2, '0')}:"
+    final countdown = "${_timeToNext.inHours.toString().padLeft(2, '0')}:"
         "${(_timeToNext.inMinutes % 60).toString().padLeft(2, '0')}:"
         "${(_timeToNext.inSeconds % 60).toString().padLeft(2, '0')}";
 
@@ -257,11 +265,13 @@ class _PrayerPageState extends State<PrayerPage> {
         child: _prayerTimes == null
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 30),
-              child: Column(
+                padding: const EdgeInsets.only(bottom: 30),
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SizedBox(height: MediaQuery.of(context).padding.top +80,),
+                    SizedBox(
+                      height: MediaQuery.of(context).padding.top + 80,
+                    ),
                     Text(
                       'المنطقة: $_selectedCityName',
                       style: TextStyle(
@@ -270,9 +280,7 @@ class _PrayerPageState extends State<PrayerPage> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-              
                     const SizedBox(height: 10),
-              
                     Text(
                       'الصلاة القادمة: $_nextPrayerName',
                       style: TextStyle(
@@ -298,7 +306,6 @@ class _PrayerPageState extends State<PrayerPage> {
                       ),
                     ),
                     const SizedBox(height: 40),
-              
                     ...[
                       Prayer.fajr,
                       Prayer.dhuhr,
@@ -307,13 +314,16 @@ class _PrayerPageState extends State<PrayerPage> {
                       Prayer.isha
                     ].map((prayer) {
                       final utcTime = _prayerTimes!.timeForPrayer(prayer);
-                      final localTime = tz.TZDateTime.from(utcTime, _tzLocation);
+                      final localTime =
+                          tz.TZDateTime.from(utcTime, _tzLocation);
                       final label = _getArabicPrayerName(prayer);
-              
+
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 6),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 20),
                           decoration: BoxDecoration(
                             color: Colors.black.withOpacity(0.5),
                             borderRadius: BorderRadius.circular(20),
@@ -347,11 +357,10 @@ class _PrayerPageState extends State<PrayerPage> {
                         ),
                       );
                     }).toList(),
-              
                     const SizedBox(height: 50),
                   ],
                 ),
-            ),
+              ),
       ),
     );
   }
